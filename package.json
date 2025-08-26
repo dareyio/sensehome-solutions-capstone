@@ -1,0 +1,52 @@
+{
+  "name": "sensehome-solutions",
+  "version": "1.0.0",
+  "description": "SenseHome Solutions - DevOps Capstone Project",
+  "main": "index.js",
+  "scripts": {
+    "dev": "docker-compose up -d",
+    "dev:build": "docker-compose up --build -d",
+    "dev:down": "docker-compose down",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "build:all": "npm run build:gateway && npm run build:ingestion && npm run build:user && npm run build:device && npm run build:analytics",
+    "build:gateway": "cd src/api-gateway && npm run build",
+    "build:ingestion": "cd src/device-ingestion && npm run build",
+    "build:user": "cd src/user-management && npm run build",
+    "build:device": "cd src/device-management && npm run build",
+    "build:analytics": "cd src/analytics && npm run build",
+    "deploy:local": "kubectl apply -f infrastructure/kubernetes/",
+    "deploy:terraform": "cd infrastructure/terraform && terraform apply",
+    "destroy:terraform": "cd infrastructure/terraform && terraform destroy"
+  },
+  "keywords": [
+    "devops",
+    "kubernetes",
+    "docker",
+    "terraform",
+    "microservices",
+    "iot",
+    "aws"
+  ],
+  "author": "DevOps Learner",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "eslint": "^8.0.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-node": "^11.0.0",
+    "jest": "^29.0.0",
+    "prettier": "^3.0.0",
+    "axios": "^1.4.0"
+  },
+  "dependencies": {
+    "axios": "^1.4.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  }
+} 

@@ -1,0 +1,219 @@
+name: SenseHome CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com
+  EKS_CLUSTER_NAME: sensehome-cluster
+
+jobs:
+  # TODO: Implement code quality checks
+  # TODO: Add linting and formatting checks
+  # TODO: Implement unit tests
+  # TODO: Add security scanning
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    # TODO: Implement linting
+    - name: Run linting
+      run: npm run lint
+      
+    # TODO: Implement unit tests
+    - name: Run tests
+      run: npm test
+      
+    # TODO: Add security scanning
+    - name: Security scan
+      run: |
+        echo "TODO: Implement security scanning"
+
+  # TODO: Implement Docker image building
+  # TODO: Add multi-stage builds
+  # TODO: Implement image optimization
+  # TODO: Add image vulnerability scanning
+  build-images:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    needs: code-quality
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+        
+    - name: Login to Amazon ECR
+      id: login-ecr
+      uses: aws-actions/amazon-ecr-login@v2
+      
+    # TODO: Build API Gateway image
+    - name: Build API Gateway
+      run: |
+        cd src/api-gateway
+        docker build -t ${{ env.ECR_REGISTRY }}/api-gateway:${{ github.sha }} .
+        docker push ${{ env.ECR_REGISTRY }}/api-gateway:${{ github.sha }}
+        
+    # TODO: Build User Management image
+    - name: Build User Management
+      run: |
+        cd src/user-management
+        docker build -t ${{ env.ECR_REGISTRY }}/user-management:${{ github.sha }} .
+        docker push ${{ env.ECR_REGISTRY }}/user-management:${{ github.sha }}
+        
+    # TODO: Build Device Management image
+    - name: Build Device Management
+      run: |
+        cd src/device-management
+        docker build -t ${{ env.ECR_REGISTRY }}/device-management:${{ github.sha }} .
+        docker push ${{ env.ECR_REGISTRY }}/device-management:${{ github.sha }}
+        
+    # TODO: Build Device Ingestion image
+    - name: Build Device Ingestion
+      run: |
+        cd src/device-ingestion
+        docker build -t ${{ env.ECR_REGISTRY }}/device-ingestion:${{ github.sha }} .
+        docker push ${{ env.ECR_REGISTRY }}/device-ingestion:${{ github.sha }}
+        
+    # TODO: Build Analytics image
+    - name: Build Analytics
+      run: |
+        cd src/analytics
+        docker build -t ${{ env.ECR_REGISTRY }}/analytics:${{ github.sha }} .
+        docker push ${{ env.ECR_REGISTRY }}/analytics:${{ github.sha }}
+
+  # TODO: Implement infrastructure deployment
+  # TODO: Add Terraform plan and apply
+  # TODO: Implement infrastructure testing
+  # TODO: Add rollback capabilities
+  deploy-infrastructure:
+    name: Deploy Infrastructure
+    runs-on: ubuntu-latest
+    needs: build-images
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: "1.5.0"
+        
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+        
+    - name: Terraform Init
+      run: |
+        cd infrastructure/terraform
+        terraform init
+        
+    - name: Terraform Plan
+      run: |
+        cd infrastructure/terraform
+        terraform plan -out=tfplan
+        
+    # TODO: Add manual approval for production
+    - name: Terraform Apply
+      run: |
+        cd infrastructure/terraform
+        terraform apply tfplan
+
+  # TODO: Implement Kubernetes deployment
+  # TODO: Add deployment strategies
+  # TODO: Implement health checks
+  # TODO: Add rollback mechanisms
+  deploy-kubernetes:
+    name: Deploy to Kubernetes
+    runs-on: ubuntu-latest
+    needs: deploy-infrastructure
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+        
+    - name: Update kubeconfig
+      run: aws eks update-kubeconfig --name ${{ env.EKS_CLUSTER_NAME }} --region ${{ env.AWS_REGION }}
+      
+    - name: Deploy to Kubernetes
+      run: |
+        # TODO: Update image tags in Kubernetes manifests
+        # TODO: Apply Kubernetes manifests
+        # TODO: Wait for deployments to be ready
+        # TODO: Run health checks
+        echo "TODO: Implement Kubernetes deployment"
+
+  # TODO: Implement post-deployment testing
+  # TODO: Add integration tests
+  # TODO: Implement performance testing
+  # TODO: Add smoke tests
+  post-deployment-tests:
+    name: Post-Deployment Tests
+    runs-on: ubuntu-latest
+    needs: deploy-kubernetes
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+        
+    - name: Update kubeconfig
+      run: aws eks update-kubeconfig --name ${{ env.EKS_CLUSTER_NAME }} --region ${{ env.AWS_REGION }}
+      
+    # TODO: Implement smoke tests
+    - name: Run Smoke Tests
+      run: |
+        echo "TODO: Implement smoke tests"
+      
+    # TODO: Implement integration tests
+    - name: Run Integration Tests
+      run: |
+        echo "TODO: Implement integration tests"
+      
+    # TODO: Implement performance tests
+    - name: Run Performance Tests
+      run: |
+        echo "TODO: Implement performance tests" 

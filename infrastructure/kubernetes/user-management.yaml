@@ -1,0 +1,81 @@
+# TODO: Configure proper resource limits and requests
+# TODO: Add health checks and readiness probes
+# TODO: Implement horizontal pod autoscaling
+# TODO: Add network policies
+# TODO: Configure secrets and configmaps
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-management
+  namespace: sensehome
+  labels:
+    app: user-management
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: user-management
+  template:
+    metadata:
+      labels:
+        app: user-management
+        tier: backend
+    spec:
+      containers:
+      - name: user-management
+        image: user-management:latest
+        ports:
+        - containerPort: 3001
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: PORT
+          value: "3001"
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: sensehome-secrets
+              key: database-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: sensehome-secrets
+              key: jwt-secret
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3001
+          initialDelaySeconds: 5
+          periodSeconds: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-management-service
+  namespace: sensehome
+  labels:
+    app: user-management
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 3001
+    protocol: TCP
+  selector:
+    app: user-management 
